@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Recherche d'emplois - Auto CV Apply{% endblock %}
+
+{% block content %}
+<h1>🔍 Rechercher des emplois</h1>
+
+<form method="POST" id="search-form">
+    <div class="grid">
+        <label>
+            Mots-clés
+            <input type="text" name="keywords" value="{{ keywords }}" 
+                   placeholder="python, developer, react..." required>
+        </label>
+        <label>
+            Pays
+            <select name="country" id="country-select">
+                <option value="Worldwide" {% if country == 'Worldwide' %}selected{% endif %}>🌍 Monde entier</option>
+                <optgroup label="Europe">
+                    <option value="France" {% if country == 'France' or not country %}selected{% endif %}>🇫🇷 France</option>
+                    <option value="Germany" {% if country == 'Germany' %}selected{% endif %}>🇩🇪 Allemagne</option>
+                    <option value="United Kingdom" {% if country == 'United Kingdom' %}selected{% endif %}>🇬🇧 Royaume-Uni</option>
+                    <option value="Netherlands" {% if country == 'Netherlands' %}selected{% endif %}>🇳🇱 Pays-Bas</option>
+                    <option value="Belgium" {% if country == 'Belgium' %}selected{% endif %}>🇧🇪 Belgique</option>
+                    <option value="Switzerland" {% if country == 'Switzerland' %}selected{% endif %}>🇨🇭 Suisse</option>
+                    <option value="Spain" {% if country == 'Spain' %}selected{% endif %}>🇪🇸 Espagne</option>
+                    <option value="Italy" {% if country == 'Italy' %}selected{% endif %}>🇮🇹 Italie</option>
+                    <option value="Portugal" {% if country == 'Portugal' %}selected{% endif %}>🇵🇹 Portugal</option>
+                    <option value="Ireland" {% if country == 'Ireland' %}selected{% endif %}>🇮🇪 Irlande</option>
+                    <option value="Poland" {% if country == 'Poland' %}selected{% endif %}>🇵🇱 Pologne</option>
+                    <option value="Sweden" {% if country == 'Sweden' %}selected{% endif %}>🇸🇪 Suède</option>
+                    <option value="Austria" {% if country == 'Austria' %}selected{% endif %}>🇦🇹 Autriche</option>
+                </optgroup>
+                <optgroup label="Amérique du Nord">
+                    <option value="United States" {% if country == 'United States' %}selected{% endif %}>🇺🇸 États-Unis</option>
+                    <option value="Canada" {% if country == 'Canada' %}selected{% endif %}>🇨🇦 Canada</option>
+                </optgroup>
+                <optgroup label="Asie & Océanie">
+                    <option value="Australia" {% if country == 'Australia' %}selected{% endif %}>🇦🇺 Australie</option>
+                    <option value="Singapore" {% if country == 'Singapore' %}selected{% endif %}>🇸🇬 Singapour</option>
+                    <option value="Japan" {% if country == 'Japan' %}selected{% endif %}>🇯🇵 Japon</option>
+                    <option value="India" {% if country == 'India' %}selected{% endif %}>🇮🇳 Inde</option>
+                    <option value="United Arab Emirates" {% if country == 'United Arab Emirates' %}selected{% endif %}>🇦🇪 Émirats Arabes Unis</option>
+                </optgroup>
+                <optgroup label="Amérique du Sud">
+                    <option value="Brazil" {% if country == 'Brazil' %}selected{% endif %}>🇧🇷 Brésil</option>
+                    <option value="Argentina" {% if country == 'Argentina' %}selected{% endif %}>🇦🇷 Argentine</option>
+                    <option value="Mexico" {% if country == 'Mexico' %}selected{% endif %}>🇲🇽 Mexique</option>
+                </optgroup>
+                <optgroup label="Afrique">
+                    <option value="Morocco" {% if country == 'Morocco' %}selected{% endif %}>🇲🇦 Maroc</option>
+                    <option value="South Africa" {% if country == 'South Africa' %}selected{% endif %}>🇿🇦 Afrique du Sud</option>
+                    <option value="Nigeria" {% if country == 'Nigeria' %}selected{% endif %}>🇳🇬 Nigeria</option>
+                    <option value="Egypt" {% if country == 'Egypt' %}selected{% endif %}>🇪🇬 Égypte</option>
+                    <option value="Tunisia" {% if country == 'Tunisia' %}selected{% endif %}>🇹🇳 Tunisie</option>
+                    <option value="Algeria" {% if country == 'Algeria' %}selected{% endif %}>🇩🇿 Algérie</option>
+                </optgroup>
+            </select>
+        </label>
+        <label>
+            Ville (optionnel)
+            <input type="text" name="city" value="{{ city }}" 
+                   placeholder="Paris, Lyon, Remote...">
+        </label>
+    </div>
+    
+    <fieldset>
+        <legend>Mode de recherche</legend>
+        <label>
+            <input type="checkbox" name="deep_mode" id="deep-mode" {% if deep_mode %}checked{% endif %}>
+            <strong>🚀 Deep Search</strong> - Recherche intensive sur plusieurs plateformes
+        </label>
+    </fieldset>
+    
+    <fieldset id="standard-sources" {% if deep_mode %}style="display: none;"{% endif %}>
+        <legend>Sources de recherche standard</legend>
+        <label>
+            <input type="checkbox" name="sources" value="remoteok" checked>
+            RemoteOK (Remote jobs)
+        </label>
+        <label>
+            <input type="checkbox" name="sources" value="arbeitnow" checked>
+            Arbeitnow (Europe)
+        </label>
+    </fieldset>
+    
+    <fieldset id="deep-sources" {% if not deep_mode %}style="display: none;"{% endif %}>
+        <legend>🌐 Plateformes Deep Search (sélectionnez celles à utiliser)</legend>
+        
+        <details open>
+            <summary><strong>📡 APIs Gratuites (Rapide)</strong></summary>
+            <div class="sources-grid">
+                <label><input type="checkbox" name="deep_sources" value="remoteok" checked> RemoteOK</label>
+                <label><input type="checkbox" name="deep_sources" value="arbeitnow" checked> Arbeitnow</label>
+                <label><input type="checkbox" name="deep_sources" value="himalayas" checked> Himalayas</label>
+                <label><input type="checkbox" name="deep_sources" value="jobicy"> Jobicy</label>
+                <label><input type="checkbox" name="deep_sources" value="findwork"> Findwork</label>
+                <label><input type="checkbox" name="deep_sources" value="devitjobs"> DevIT Jobs</label>
+                <label><input type="checkbox" name="deep_sources" value="4dayweek"> 4 Day Week</label>
+                <label><input type="checkbox" name="deep_sources" value="workingnomads" checked> Working Nomads</label>
+            </div>
+        </details>
+        
+        <details>
+            <summary><strong>🌍 Web Scraping (Plus lent, utilise ScraperAPI)</strong></summary>
+            <div class="sources-grid">
+                <label><input type="checkbox" name="deep_sources" value="linkedin"> 💼 LinkedIn</label>
+                <label><input type="checkbox" name="deep_sources" value="indeed"> 📋 Indeed</label>
+                <label><input type="checkbox" name="deep_sources" value="glassdoor"> 🏢 Glassdoor</label>
+                <label><input type="checkbox" name="deep_sources" value="wttj"> 🇫🇷 Welcome to the Jungle</label>
+                <label><input type="checkbox" name="deep_sources" value="stackoverflow"> 💻 Stack Overflow</label>
+                <label><input type="checkbox" name="deep_sources" value="wellfound"> 🚀 Wellfound (Startups)</label>
+            </div>
+        </details>
+        
+        <details>
+            <summary><strong>🔑 APIs avec clé (optionnel)</strong></summary>
+            <div class="sources-grid">
+                <label><input type="checkbox" name="deep_sources" value="adzuna"> Adzuna</label>
+                <label><input type="checkbox" name="deep_sources" value="reed"> Reed UK</label>
+                <label><input type="checkbox" name="deep_sources" value="usajobs"> USA Jobs</label>
+                <label><input type="checkbox" name="deep_sources" value="jooble"> Jooble</label>
+            </div>
+        </details>
+    </fieldset>
+    
+    <fieldset>
+        <legend>Options</legend>
+        <label>
+            <input type="checkbox" name="remote_only">
+            Télétravail uniquement
+        </label>
+    </fieldset>
+    
+    <button type="submit" id="search-btn">
+        <span id="btn-text">🔍 Rechercher</span>
+        <span id="btn-loading" style="display: none;"><span class="spinner"></span> Recherche en cours...</span>
+    </button>
+</form>
+
+{% if error_msg %}
+<div class="alert alert-error">
+    ⚠️ {{ error_msg }}
+</div>
+{% endif %}
+
+{% if source_stats %}
+<div class="source-stats">
+    <h3>📊 Sources interrogées</h3>
+    <div class="grid">
+        {% for source, count in source_stats.items() %}
+        <div class="source-item">
+            <strong>{{ source }}</strong>: {{ count }} offres
+        </div>
+        {% endfor %}
+    </div>
+    <small>Total: {{ jobs|length }} offres uniques</small>
+</div>
+{% endif %}
+
+{% if jobs %}
+<h2>📋 {{ jobs|length }} offres trouvées</h2>
+
+<div id="jobs-list">
+    {% for job in jobs %}
+    <div class="job-card">
+        <div class="job-title">{{ job.title }}</div>
+        <div class="job-company">{{ job.company }}</div>
+        <div class="job-meta">
+            <span>📍 {{ job.location }}</span>
+            {% if job.remote %}
+                <span class="badge badge-success">🏠 Remote</span>
+            {% endif %}
+            <span>📌 {{ job.source }}</span>
+            {% if job.salary %}
+                <span>💰 {{ job.salary }}</span>
+            {% endif %}
+        </div>
+        
+        {% if job.keywords %}
+        <div class="keywords-list">
+            {% for kw in job.keywords[:8] %}
+                <span class="keyword">{{ kw }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <div class="job-actions">
+            <a href="{{ job.url }}" target="_blank" role="button" class="secondary outline">
+                🔗 Voir l'offre
+            </a>
+            <a href="{{ url_for('generate_cv') }}?job_title={{ job.title|urlencode }}" role="button" class="outline">
+                📄 Générer CV
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% elif request.method == 'POST' %}
+<div class="alert alert-warning">
+    Aucune offre trouvée. Essayez d'autres mots-clés ou sources.
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.sources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+}
+.sources-grid label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: rgba(59, 130, 246, 0.05);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.sources-grid label:hover {
+    background: rgba(59, 130, 246, 0.1);
+}
+details {
+    margin: 0.5rem 0;
+}
+details summary {
+    cursor: pointer;
+    padding: 0.5rem;
+    background: rgba(59, 130, 246, 0.1);
+    border-radius: var(--border-radius);
+}
+details summary:hover {
+    background: rgba(59, 130, 246, 0.2);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('search-form').addEventListener('submit', function() {
+    document.getElementById('btn-text').style.display = 'none';
+    document.getElementById('btn-loading').style.display = 'inline';
+    document.getElementById('search-btn').disabled = true;
+});
+
+document.getElementById('deep-mode').addEventListener('change', function() {
+    document.getElementById('standard-sources').style.display = this.checked ? 'none' : 'block';
+    document.getElementById('deep-sources').style.display = this.checked ? 'block' : 'none';
+});
+
+// Select all in category
+document.querySelectorAll('details summary').forEach(summary => {
+    summary.addEventListener('dblclick', function() {
+        const details = this.parentElement;
+        const checkboxes = details.querySelectorAll('input[type="checkbox"]');
+        const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+        checkboxes.forEach(cb => cb.checked = !allChecked);
+    });
+});
+</script>
+{% endblock %}

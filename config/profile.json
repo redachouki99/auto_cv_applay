@@ -1,0 +1,70 @@
+{
+    "personal_info": {
+        "name": "Votre Nom Complet",
+        "email": "votre.email@example.com",
+        "phone": "+33 6 00 00 00 00",
+        "location": "Paris, France",
+        "linkedin": "https://linkedin.com/in/votre-profil",
+        "github": "https://github.com/votre-username",
+        "portfolio": "https://votre-portfolio.com"
+    },
+    "summary": "Développeur passionné avec X années d'expérience en développement logiciel. Expert en Python, JavaScript et technologies cloud. Capable de concevoir et déployer des solutions scalables.",
+    "experience": [
+        {
+            "title": "Développeur Senior",
+            "company": "Entreprise ABC",
+            "location": "Paris, France",
+            "start_date": "2022-01",
+            "end_date": "present",
+            "description": "Développement d'applications web et API REST",
+            "achievements": [
+                "Conception et implémentation d'une architecture microservices",
+                "Amélioration des performances de 40%",
+                "Mentorat de 3 développeurs juniors"
+            ],
+            "keywords": ["Python", "Django", "PostgreSQL", "Docker", "AWS", "CI/CD"]
+        },
+        {
+            "title": "Développeur Full Stack",
+            "company": "Startup XYZ",
+            "location": "Lyon, France",
+            "start_date": "2020-03",
+            "end_date": "2021-12",
+            "description": "Développement front-end et back-end",
+            "achievements": [
+                "Création d'une plateforme SaaS de A à Z",
+                "Intégration de systèmes de paiement",
+                "Optimisation SEO et performances"
+            ],
+            "keywords": ["React", "Node.js", "MongoDB", "TypeScript", "GraphQL"]
+        }
+    ],
+    "education": [
+        {
+            "degree": "Master en Informatique",
+            "school": "Université Paris-Saclay",
+            "location": "Paris, France",
+            "graduation_year": 2020,
+            "details": "Spécialisation en Intelligence Artificielle et Big Data"
+        }
+    ],
+    "skills": {
+        "programming_languages": ["Python", "JavaScript", "TypeScript", "Java", "Go"],
+        "frameworks": ["Django", "FastAPI", "React", "Vue.js", "Node.js"],
+        "databases": ["PostgreSQL", "MongoDB", "Redis", "Elasticsearch"],
+        "cloud": ["AWS", "GCP", "Azure", "Docker", "Kubernetes"],
+        "tools": ["Git", "CI/CD", "Jira", "Agile/Scrum"],
+        "soft_skills": ["Leadership", "Communication", "Problem Solving", "Team Work"]
+    },
+    "certifications": [
+        {
+            "name": "AWS Solutions Architect Associate",
+            "issuer": "Amazon Web Services",
+            "year": 2023
+        }
+    ],
+    "languages": [
+        {"language": "Français", "level": "Natif"},
+        {"language": "Anglais", "level": "Courant (C1)"}
+    ]
+}

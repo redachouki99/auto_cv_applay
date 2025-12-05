@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Auto-Candidature - Auto CV Apply{% endblock %}
+
+{% block content %}
+<h1>📬 Candidature automatique</h1>
+
+<p>Recherchez des offres et postulez automatiquement avec un CV personnalisé pour chaque poste.</p>
+
+<div class="alert alert-info">
+    💡 <strong>Mode test activé par défaut</strong> - Les candidatures ne seront pas réellement envoyées. 
+    Désactivez le mode test uniquement quand vous êtes prêt.
+</div>
+
+<form method="POST" id="apply-form">
+    <div class="grid">
+        <label>
+            Mots-clés de recherche
+            <input type="text" name="keywords" placeholder="python, developer, backend..." required>
+        </label>
+        <label>
+            Lieu
+            <input type="text" name="location" value="France" placeholder="France, Paris...">
+        </label>
+    </div>
+    
+    <div class="grid">
+        <label>
+            Nombre max de candidatures
+            <input type="number" name="max_apps" value="10" min="1" max="50">
+        </label>
+        <label>
+            Score minimum (0-1)
+            <input type="number" name="min_score" value="0.3" min="0" max="1" step="0.1">
+        </label>
+    </div>
+    
+    <fieldset>
+        <label>
+            <input type="checkbox" name="dry_run" checked>
+            🧪 Mode test (recommandé) - Simule les candidatures sans les envoyer
+        </label>
+    </fieldset>
+    
+    <button type="submit" id="apply-btn">
+        <span id="btn-text">🚀 Lancer la candidature automatique</span>
+        <span id="btn-loading" style="display: none;"><span class="spinner"></span> Recherche et candidature en cours...</span>
+    </button>
+</form>
+
+{% if results %}
+<div class="result-card">
+    <h3>✅ Processus terminé!</h3>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="value">{{ results.total_found }}</div>
+            <div class="label">Offres trouvées</div>
+        </div>
+        <div class="stat-card success">
+            <div class="value">{{ results.applied }}</div>
+            <div class="label">Candidatures préparées</div>
+        </div>
+    </div>
+    
+    {% if results.applications %}
+    <h4>Détail des candidatures:</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Poste</th>
+                <th>Entreprise</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>CV</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in results.applications %}
+            <tr>
+                <td>{{ app.job.title[:35] }}</td>
+                <td>{{ app.job.company }}</td>
+                <td>{{ "%.0f"|format(app.match_score * 100) }}%</td>
+                <td>
+                    {% if app.status == 'applied' %}
+                        <span class="badge badge-success">✅ Envoyée</span>
+                    {% elif app.status == 'pending' %}
+                        <span class="badge badge-warning">⏳ Prête</span>
+                    {% else %}
+                        <span class="badge">{{ app.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if app.cv_path %}
+                    <a href="{{ url_for('download_file', filename=app.cv_path) }}">📥 Télécharger</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('apply-form').addEventListener('submit', function() {
+    document.getElementById('btn-text').style.display = 'none';
+    document.getElementById('btn-loading').style.display = 'inline';
+    document.getElementById('apply-btn').disabled = true;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{
+    "search_settings": {
+        "keywords": ["python developer", "software engineer", "backend developer", "full stack developer"],
+        "locations": ["Paris", "France", "Remote"],
+        "remote_only": false,
+        "experience_levels": ["mid", "senior"],
+        "job_types": ["full-time", "contract"],
+        "salary_min": 45000,
+        "exclude_companies": [],
+        "exclude_keywords": ["stagiaire", "intern", "junior débutant"]
+    },
+    "application_settings": {
+        "max_applications_per_day": 30,
+        "auto_apply": true,
+        "dry_run": false,
+        "save_applied_jobs": true,
+        "skip_already_applied": true
+    },
+    "cv_optimization": {
+        "match_keywords": true,
+        "adjust_summary": true,
+        "highlight_relevant_experience": true,
+        "min_keyword_match_score": 0.3
+    },
+    "platforms": {
+        "linkedin": {
+            "enabled": true,
+            "easy_apply_only": true
+        },
+        "indeed": {
+            "enabled": true
+        },
+        "welcometothejungle": {
+            "enabled": true
+        },
+        "glassdoor": {
+            "enabled": false
+        }
+    },
+    "notifications": {
+        "email_notifications": true,
+        "notify_on_apply": true,
+        "daily_summary": true
+    }
+}

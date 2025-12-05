@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Paramètres - Auto CV Apply{% endblock %}
+
+{% block content %}
+<h1>⚙️ Paramètres</h1>
+
+<form method="POST">
+    <article>
+        <h3>🔑 API Keys</h3>
+        
+        <div class="alert {{ 'alert-success' if has_gemini else 'alert-warning' }}">
+            {% if has_gemini %}
+                ✅ Clé API Gemini configurée
+            {% else %}
+                ⚠️ Clé API Gemini non configurée. Ajoutez-la dans le fichier <code>.env</code>:
+                <pre style="margin-top: 0.5rem;">GEMINI_API_KEY=votre_clé_api</pre>
+                <a href="https://makersuite.google.com/app/apikey" target="_blank">Obtenir une clé gratuite →</a>
+            {% endif %}
+        </div>
+    </article>
+    
+    <article>
+        <h3>🔍 Paramètres de recherche</h3>
+        
+        <label>
+            Mots-clés par défaut
+            <input type="text" name="keywords" 
+                   value="{{ settings.search_settings.keywords | join(', ') if settings.search_settings else '' }}"
+                   placeholder="python, developer, backend...">
+        </label>
+        
+        <label>
+            Lieux de recherche
+            <input type="text" name="locations" 
+                   value="{{ settings.search_settings.locations | join(', ') if settings.search_settings else 'France' }}"
+                   placeholder="France, Paris, Remote...">
+        </label>
+        
+        <label>
+            Mots-clés à exclure
+            <input type="text" name="exclude_keywords" 
+                   value="{{ settings.search_settings.exclude_keywords | join(', ') if settings.search_settings else '' }}"
+                   placeholder="stagiaire, intern, junior...">
+        </label>
+        
+        <label>
+            <input type="checkbox" name="remote_only" 
+                   {{ 'checked' if settings.search_settings and settings.search_settings.remote_only else '' }}>
+            Télétravail uniquement
+        </label>
+    </article>
+    
+    <article>
+        <h3>📬 Paramètres de candidature</h3>
+        
+        <label>
+            Nombre max de candidatures par jour
+            <input type="number" name="max_apps" 
+                   value="{{ settings.application_settings.max_applications_per_day if settings.application_settings else 30 }}"
+                   min="1" max="100">
+        </label>
+        
+        <label>
+            Score de matching minimum (0-1)
+            <input type="number" name="min_score" 
+                   value="{{ settings.cv_optimization.min_keyword_match_score if settings.cv_optimization else 0.3 }}"
+                   min="0" max="1" step="0.1">
+            <small>Les offres avec un score inférieur seront ignorées</small>
+        </label>
+        
+        <label>
+            <input type="checkbox" name="dry_run" 
+                   {{ 'checked' if not settings.application_settings or settings.application_settings.dry_run else '' }}>
+            🧪 Mode test par défaut (recommandé)
+        </label>
+        
+        <label>
+            <input type="checkbox" name="auto_apply" 
+                   {{ 'checked' if settings.application_settings and settings.application_settings.auto_apply else '' }}>
+            ⚡ Candidature automatique (non recommandé)
+        </label>
+    </article>
+    
+    <button type="submit">💾 Sauvegarder les paramètres</button>
+</form>
+
+<article style="margin-top: 2rem;">
+    <h3>📁 Fichiers de configuration</h3>
+    <ul>
+        <li><code>config/profile.json</code> - Votre profil CV</li>
+        <li><code>config/settings.json</code> - Paramètres de recherche</li>
+        <li><code>.env</code> - Clés API (Gemini, ScraperAPI...)</li>
+    </ul>
+</article>
+{% endblock %}

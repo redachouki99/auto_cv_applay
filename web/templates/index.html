@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Auto CV Apply{% endblock %}
+
+{% block content %}
+<h1>🎯 Dashboard</h1>
+
+<!-- Welcome message -->
+{% if profile %}
+<p>Bienvenue, <strong>{{ profile.personal_info.name }}</strong>!</p>
+{% else %}
+<div class="alert alert-warning">
+    ⚠️ Votre profil n'est pas encore configuré. 
+    <a href="{{ url_for('profile') }}">Configurer maintenant</a>
+</div>
+{% endif %}
+
+{% if not has_gemini %}
+<div class="alert alert-info">
+    💡 Ajoutez votre clé API Gemini dans les paramètres pour activer l'optimisation IA des CVs.
+</div>
+{% endif %}
+
+<!-- Statistics -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="value">{{ stats.total }}</div>
+        <div class="label">Total Candidatures</div>
+    </div>
+    <div class="stat-card success">
+        <div class="value">{{ stats.applied or 0 }}</div>
+        <div class="label">Envoyées</div>
+    </div>
+    <div class="stat-card info">
+        <div class="value">{{ stats.interview or 0 }}</div>
+        <div class="label">Entretiens</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="value">{{ stats.applications_this_week }}</div>
+        <div class="label">Cette semaine</div>
+    </div>
+    <div class="stat-card">
+        <div class="value">{{ "%.0f"|format(stats.avg_match_score * 100) }}%</div>
+        <div class="label">Score moyen</div>
+    </div>
+</div>
+
+<!-- Quick actions -->
+<h2>🚀 Actions rapides</h2>
+<div class="grid">
+    <article>
+        <h3>🔍 Rechercher des emplois</h3>
+        <p>Trouvez des offres correspondant à votre profil sur plusieurs plateformes.</p>
+        <a href="{{ url_for('search_jobs') }}" role="button">Rechercher</a>
+    </article>
+    <article>
+        <h3>📄 Générer un CV</h3>
+        <p>Créez un CV personnalisé optimisé pour un poste spécifique avec l'IA.</p>
+        <a href="{{ url_for('generate_cv') }}" role="button">Générer</a>
+    </article>
+    <article>
+        <h3>📬 Candidature auto</h3>
+        <p>Lancez une recherche et postulez automatiquement aux meilleures offres.</p>
+        <a href="{{ url_for('auto_apply') }}" role="button">Lancer</a>
+    </article>
+</div>
+
+<!-- Recent applications -->
+{% if recent_apps %}
+<h2>📋 Dernières candidatures</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Poste</th>
+            <th>Entreprise</th>
+            <th>Score</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for app in recent_apps %}
+        <tr>
+            <td>{{ app.job.title[:40] }}</td>
+            <td>{{ app.job.company }}</td>
+            <td>
+                <div class="score-bar {{ 'high' if app.match_score >= 0.7 else 'medium' if app.match_score >= 0.5 else 'low' }}" style="width: 100px;">
+                    <div class="fill" style="width: {{ app.match_score * 100 }}%;"></div>
+                </div>
+                {{ "%.0f"|format(app.match_score * 100) }}%
+            </td>
+            <td>
+                {% if app.status == 'applied' %}
+                    <span class="badge badge-success">✅ Envoyée</span>
+                {% elif app.status == 'pending' %}
+                    <span class="badge badge-warning">⏳ En attente</span>
+                {% elif app.status == 'interview' %}
+                    <span class="badge badge-info">🎯 Entretien</span>
+                {% elif app.status == 'rejected' %}
+                    <span class="badge badge-danger">❌ Refusée</span>
+                {% else %}
+                    <span class="badge">{{ app.status }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('applications') }}">Voir toutes les candidatures →</a>
+{% endif %}
+{% endblock %}

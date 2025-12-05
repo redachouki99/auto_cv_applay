@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Erreur - Auto CV Apply{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 4rem 2rem;">
+    <h1 style="font-size: 4rem; margin-bottom: 1rem;">😕</h1>
+    <h2>{{ error or "Une erreur s'est produite" }}</h2>
+    <p>Désolé, quelque chose s'est mal passé.</p>
+    <a href="{{ url_for('index') }}" role="button">← Retour au dashboard</a>
+</div>
+{% endblock %}

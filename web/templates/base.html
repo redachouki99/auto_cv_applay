@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Auto CV Apply{% endblock %}</title>
+    
+    <!-- Pico CSS for modern styling -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    
+    <!-- Custom styles -->
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+        }
+        
+        body {
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: var(--card-background-color);
+            border-right: 1px solid var(--muted-border-color);
+            padding: 1rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .sidebar .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            border-radius: var(--border-radius);
+            color: white;
+        }
+        
+        .sidebar nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar nav li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            color: var(--color);
+            transition: all 0.2s;
+        }
+        
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .sidebar nav a .icon {
+            font-size: 1.25rem;
+        }
+        
+        /* Main content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 2rem;
+        }
+        
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: var(--card-background-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--muted-border-color);
+        }
+        
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-card .label {
+            color: var(--muted-color);
+            font-size: 0.9rem;
+        }
+        
+        .stat-card.success .value { color: var(--success); }
+        .stat-card.warning .value { color: var(--warning); }
+        .stat-card.danger .value { color: var(--danger); }
+        .stat-card.info .value { color: var(--info); }
+        
+        /* Job cards */
+        .job-card {
+            background: var(--card-background-color);
+            border: 1px solid var(--muted-border-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+        
+        .job-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .job-card .job-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .job-card .job-company {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .job-card .job-meta {
+            display: flex;
+            gap: 1rem;
+            color: var(--muted-color);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .job-card .job-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-success { background: var(--success); color: white; }
+        .badge-warning { background: var(--warning); color: black; }
+        .badge-danger { background: var(--danger); color: white; }
+        .badge-info { background: var(--info); color: white; }
+        .badge-primary { background: var(--primary); color: white; }
+        
+        /* Score indicator */
+        .score-bar {
+            height: 8px;
+            background: var(--muted-border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .score-bar .fill {
+            height: 100%;
+            background: var(--success);
+            transition: width 0.3s;
+        }
+        
+        .score-bar.low .fill { background: var(--danger); }
+        .score-bar.medium .fill { background: var(--warning); }
+        .score-bar.high .fill { background: var(--success); }
+        
+        /* Alerts */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+        
+        .alert-success { background: rgba(34, 197, 94, 0.1); border: 1px solid var(--success); }
+        .alert-error { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); }
+        .alert-warning { background: rgba(245, 158, 11, 0.1); border: 1px solid var(--warning); }
+        .alert-info { background: rgba(6, 182, 212, 0.1); border: 1px solid var(--info); }
+        
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--muted-border-color);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .app-container {
+                flex-direction: column;
+            }
+        }
+        
+        /* Results */
+        .result-card {
+            background: var(--card-background-color);
+            border: 1px solid var(--success);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .result-card h3 {
+            color: var(--success);
+            margin-bottom: 1rem;
+        }
+        
+        /* Keywords list */
+        .keywords-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+        }
+        
+        .keyword {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+        }
+        
+        /* Source stats */
+        .source-stats {
+            background: var(--card-background-color);
+            border: 1px solid var(--info);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        
+        .source-stats h3 {
+            color: var(--info);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+        
+        .source-item {
+            background: rgba(6, 182, 212, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .source-stats .grid {
+            margin-bottom: 1rem;
+        }
+        
+        /* Deep search indicator */
+        #deep-mode:checked + strong {
+            color: var(--success);
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">🎯 Auto CV Apply</div>
+            
+            <nav>
+                <ul>
+                    <li>
+                        <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' else '' }}">
+                            <span class="icon">🏠</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('search_jobs') }}" class="{{ 'active' if request.endpoint == 'search_jobs' else '' }}">
+                            <span class="icon">🔍</span>
+                            <span>Rechercher</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('generate_cv') }}" class="{{ 'active' if request.endpoint == 'generate_cv' else '' }}">
+                            <span class="icon">📄</span>
+                            <span>Générer CV</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('auto_apply') }}" class="{{ 'active' if request.endpoint == 'auto_apply' else '' }}">
+                            <span class="icon">📬</span>
+                            <span>Auto-Candidature</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('applications') }}" class="{{ 'active' if request.endpoint == 'applications' else '' }}">
+                            <span class="icon">📋</span>
+                            <span>Candidatures</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('profile') }}" class="{{ 'active' if request.endpoint == 'profile' else '' }}">
+                            <span class="icon">👤</span>
+                            <span>Mon Profil</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('settings') }}" class="{{ 'active' if request.endpoint == 'settings' else '' }}">
+                            <span class="icon">⚙️</span>
+                            <span>Paramètres</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- Main content -->
+        <main class="main-content">
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

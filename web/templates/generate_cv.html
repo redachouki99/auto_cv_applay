@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Générer CV - Auto CV Apply{% endblock %}
+
+{% block content %}
+<h1>📄 Générer un CV personnalisé</h1>
+
+<p>L'IA analyse l'offre d'emploi et optimise votre CV avec les bons mots-clés pour attirer les recruteurs.</p>
+
+<form method="POST" id="cv-form">
+    <label>
+        Titre du poste
+        <input type="text" name="job_title" 
+               value="{{ request.args.get('job_title', '') }}"
+               placeholder="Ex: Développeur Python Senior" required>
+    </label>
+    
+    <label>
+        Description du poste
+        <textarea name="job_description" rows="10" 
+                  placeholder="Collez ici la description complète de l'offre d'emploi...">{{ request.args.get('job_description', '') }}</textarea>
+        <small>Plus la description est détaillée, meilleure sera l'optimisation.</small>
+    </label>
+    
+    <label>
+        Format de sortie
+        <select name="format">
+            <option value="pdf">PDF</option>
+            <option value="docx">Word (DOCX)</option>
+            <option value="both">Les deux</option>
+        </select>
+    </label>
+    
+    <button type="submit" id="generate-btn">
+        <span id="btn-text">🤖 Générer le CV optimisé</span>
+        <span id="btn-loading" style="display: none;"><span class="spinner"></span> Génération en cours...</span>
+    </button>
+</form>
+
+{% if result %}
+<div class="result-card">
+    <h3>✅ CV généré avec succès!</h3>
+    
+    <div class="grid">
+        <div>
+            <strong>Score de compatibilité:</strong>
+            <div class="score-bar {{ 'high' if result.match_score >= 0.7 else 'medium' if result.match_score >= 0.5 else 'low' }}" style="margin: 0.5rem 0;">
+                <div class="fill" style="width: {{ result.match_score * 100 }}%;"></div>
+            </div>
+            <span style="font-size: 1.5rem; font-weight: bold; color: var(--success);">
+                {{ "%.0f"|format(result.match_score * 100) }}%
+            </span>
+        </div>
+    </div>
+    
+    {% if result.skills_highlighted %}
+    <div style="margin-top: 1rem;">
+        <strong>Compétences mises en avant:</strong>
+        <div class="keywords-list">
+            {% for skill in result.skills_highlighted %}
+                <span class="keyword">{{ skill }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if result.keywords_added %}
+    <div style="margin-top: 1rem;">
+        <strong>Mots-clés ATS ajoutés:</strong>
+        <div class="keywords-list">
+            {% for kw in result.keywords_added %}
+                <span class="keyword" style="background: rgba(34, 197, 94, 0.1); border-color: var(--success); color: var(--success);">{{ kw }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if result.recommendations %}
+    <div style="margin-top: 1rem;">
+        <strong>💡 Recommandations:</strong>
+        <ul>
+            {% for rec in result.recommendations %}
+                <li>{{ rec }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    
+    <div style="margin-top: 1.5rem;">
+        <a href="{{ url_for('download_file', filename=result.cv_path) }}" role="button">
+            📥 Télécharger le CV
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('cv-form').addEventListener('submit', function() {
+    document.getElementById('btn-text').style.display = 'none';
+    document.getElementById('btn-loading').style.display = 'inline';
+    document.getElementById('generate-btn').disabled = true;
+});
+</script>
+{% endblock %}

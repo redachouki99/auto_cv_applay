@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Mon Profil - Auto CV Apply{% endblock %}
+
+{% block content %}
+<h1>👤 Mon Profil</h1>
+
+<p>Configurez vos informations personnelles et professionnelles pour la génération de CV.</p>
+
+<form method="POST" id="profile-form">
+    <article>
+        <h3>📋 Informations personnelles</h3>
+        <div class="grid">
+            <label>
+                Nom complet *
+                <input type="text" name="name" value="{{ profile.personal_info.name if profile else '' }}" required>
+            </label>
+            <label>
+                Email *
+                <input type="email" name="email" value="{{ profile.personal_info.email if profile else '' }}" required>
+            </label>
+        </div>
+        <div class="grid">
+            <label>
+                Téléphone
+                <input type="tel" name="phone" value="{{ profile.personal_info.phone if profile else '' }}">
+            </label>
+            <label>
+                Localisation
+                <input type="text" name="location" value="{{ profile.personal_info.location if profile else '' }}" placeholder="Paris, France">
+            </label>
+        </div>
+        <div class="grid">
+            <label>
+                LinkedIn
+                <input type="url" name="linkedin" value="{{ profile.personal_info.linkedin if profile else '' }}" placeholder="https://linkedin.com/in/...">
+            </label>
+            <label>
+                GitHub
+                <input type="url" name="github" value="{{ profile.personal_info.github if profile else '' }}" placeholder="https://github.com/...">
+            </label>
+        </div>
+        <label>
+            Portfolio
+            <input type="url" name="portfolio" value="{{ profile.personal_info.portfolio if profile else '' }}" placeholder="https://...">
+        </label>
+    </article>
+    
+    <article>
+        <h3>📝 Résumé professionnel</h3>
+        <label>
+            <textarea name="summary" rows="4" placeholder="Décrivez votre profil en 2-3 phrases...">{{ profile.summary if profile else '' }}</textarea>
+        </label>
+    </article>
+    
+    <article>
+        <h3>💼 Expérience professionnelle</h3>
+        <p><small>Format JSON - Éditez directement ou utilisez l'éditeur ci-dessous</small></p>
+        <textarea name="experience" id="experience-json" rows="10" style="font-family: monospace;">{{ profile.experience | tojson(indent=2) if profile and profile.experience else '[]' }}</textarea>
+        
+        <details>
+            <summary>📖 Format d'une expérience</summary>
+            <pre style="background: var(--card-background-color); padding: 1rem; border-radius: 8px; overflow-x: auto;">
+{
+    "title": "Développeur Senior",
+    "company": "Entreprise ABC",
+    "location": "Paris, France",
+    "start_date": "2022-01",
+    "end_date": "present",
+    "description": "Description du poste",
+    "achievements": [
+        "Réalisation 1",
+        "Réalisation 2"
+    ],
+    "keywords": ["Python", "Django", "AWS"]
+}</pre>
+        </details>
+    </article>
+    
+    <article>
+        <h3>🎓 Formation</h3>
+        <textarea name="education" id="education-json" rows="6" style="font-family: monospace;">{{ profile.education | tojson(indent=2) if profile and profile.education else '[]' }}</textarea>
+        
+        <details>
+            <summary>📖 Format d'une formation</summary>
+            <pre style="background: var(--card-background-color); padding: 1rem; border-radius: 8px;">
+{
+    "degree": "Master en Informatique",
+    "school": "Université Paris-Saclay",
+    "location": "Paris, France",
+    "graduation_year": 2020,
+    "details": "Spécialisation IA"
+}</pre>
+        </details>
+    </article>
+    
+    <article>
+        <h3>🛠️ Compétences</h3>
+        <textarea name="skills" id="skills-json" rows="10" style="font-family: monospace;">{{ profile.skills | tojson(indent=2) if profile and profile.skills else '{}' }}</textarea>
+        
+        <details>
+            <summary>📖 Format des compétences</summary>
+            <pre style="background: var(--card-background-color); padding: 1rem; border-radius: 8px;">
+{
+    "programming_languages": ["Python", "JavaScript", "TypeScript"],
+    "frameworks": ["Django", "React", "FastAPI"],
+    "databases": ["PostgreSQL", "MongoDB", "Redis"],
+    "cloud": ["AWS", "Docker", "Kubernetes"],
+    "tools": ["Git", "CI/CD", "Agile"]
+}</pre>
+        </details>
+    </article>
+    
+    <article>
+        <h3>📜 Certifications</h3>
+        <textarea name="certifications" rows="4" style="font-family: monospace;">{{ profile.certifications | tojson(indent=2) if profile and profile.certifications else '[]' }}</textarea>
+    </article>
+    
+    <article>
+        <h3>🌍 Langues</h3>
+        <textarea name="languages" rows="4" style="font-family: monospace;">{{ profile.languages | tojson(indent=2) if profile and profile.languages else '[]' }}</textarea>
+        
+        <details>
+            <summary>📖 Format des langues</summary>
+            <pre style="background: var(--card-background-color); padding: 1rem; border-radius: 8px;">
+[
+    {"language": "Français", "level": "Natif"},
+    {"language": "Anglais", "level": "Courant (C1)"}
+]</pre>
+        </details>
+    </article>
+    
+    <button type="submit">💾 Sauvegarder le profil</button>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Validate JSON before submit
+document.getElementById('profile-form').addEventListener('submit', function(e) {
+    const jsonFields = ['experience', 'education', 'skills', 'certifications', 'languages'];
+    
+    for (const field of jsonFields) {
+        const textarea = document.querySelector(`[name="${field}"]`);
+        try {
+            JSON.parse(textarea.value);
+        } catch (err) {
+            e.preventDefault();
+            alert(`Erreur JSON dans le champ "${field}": ${err.message}`);
+            textarea.focus();
+            return;
+        }
+    }
+});
+</script>
+{% endblock %}
